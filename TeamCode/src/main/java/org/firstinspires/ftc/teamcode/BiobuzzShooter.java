@@ -95,6 +95,16 @@ public class BiobuzzShooter {
         nectarMotor.setPower(power);
     }
 
+    public double getDistance() {
+        //return ((-0.0115 * limelight.getTa()) + 1.95);
+        return ((limelight.getTa() - 1.95) / -0.0115);
+
+        /*
+            This distance seems to fluctuate wildly, as does the Ta value provided by the limelight
+            Also, this does not return a correct value at the moment
+         */
+    }
+
     public void resetTargetVelocity() {
         targetVelocity = 0;
     }

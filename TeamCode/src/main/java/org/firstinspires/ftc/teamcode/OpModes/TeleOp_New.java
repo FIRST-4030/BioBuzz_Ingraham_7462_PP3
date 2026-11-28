@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.generalUtilities.Blackboard;
+import org.firstinspires.ftc.teamcode.BiobuzzLimelight;
 import org.firstinspires.ftc.teamcode.Collector;
 import org.firstinspires.ftc.teamcode.BiobuzzShooter;
 import org.firstinspires.ftc.teamcode.Chassis;
@@ -21,6 +22,7 @@ public class TeleOp_New extends OpMode {
 
     IMU imu;
     Limelight limelight;
+    BiobuzzLimelight limelightB;
     Chassis chassis;
     BiobuzzShooter shooter;
     Collector collector;
@@ -31,12 +33,17 @@ public class TeleOp_New extends OpMode {
 
     boolean shooting = false;
 
+    boolean inaimingloop = false;
+    double error = 0;
+    double correction = 0;
+
     @Override
     public void init() {
         controlHub = new ControlHub(hardwareMap);
 
         imu = hardwareMap.get(IMU.class, "imu");
         limelight = new Limelight(hardwareMap);
+        limelightB = new BiobuzzLimelight(hardwareMap);
         chassis = new Chassis(hardwareMap);
         chassis.setMaxSpeed(1.0);
         collector = new Collector(hardwareMap);
@@ -45,8 +52,26 @@ public class TeleOp_New extends OpMode {
     }
 
     public void init_loop() {
-        limelight.updateData(); // This line is vital, and should be called first in the loop
+        limelight.updateData();
         controlHub.processBotIdentificationTelemetry(telemetry);
+
+        telemetry.addLine("(X) -> Blue");
+        telemetry.addLine(" (B) -> Red");
+
+        if (gamepad1.xWasPressed()) {
+            limelight.setPipeline(Limelight.BLUE_HIVE_PIPELINE);
+        } else if (gamepad1.bWasPressed()) {
+            limelight.setPipeline(Limelight.RED_HIVE_PIPELINE);
+        }
+
+        telemetry.addData("Pipeline", limelight.getCurrentPipelineID());
+        if (limelight.getCurrentPipelineID() == 0) {
+            telemetry.addLine("RED");
+        } else if (limelight.getCurrentPipelineID() == 1) {
+            telemetry.addLine("BLUE");
+        } else {
+            telemetry.addLine("PIPELINE UNKNOWN");
+        }
     }
 
     public void start() {
@@ -55,12 +80,10 @@ public class TeleOp_New extends OpMode {
 
         shooter.resetTargetVelocity();
         shooter.overridePower();
-
-        limelight.lookForBestAimingPipeline();
     }
 
     public void loop() {
-        limelight.updateData(); // This line is vital, and should be called first in the loop
+        limelight.updateData();
 
         handleControls();
         handleModeControls();
@@ -68,7 +91,25 @@ public class TeleOp_New extends OpMode {
 
         shooter.overridePower();
 
-        chassis.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        if (gamepad1.yWasPressed() && !inaimingloop) {
+            inaimingloop = true;
+        } else if (gamepad1.yWasReleased() && inaimingloop) {
+            inaimingloop = false;
+        }
+
+        if (inaimingloop) {
+            double Pterm = 0.01;
+            error = limelight.getXError();
+
+            if (Math.abs(error) > 0.25) {
+                correction = error * Pterm;
+                chassis.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, correction);
+            } else if (Math.abs(error) <= 0.25) {
+                chassis.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, 0);
+            }
+        } else {
+            chassis.drive(-gamepad1.left_stick_y, gamepad1.left_stick_x, gamepad1.right_stick_x);
+        }
     }
 
     public void handleControls() {
@@ -82,14 +123,7 @@ public class TeleOp_New extends OpMode {
             shooterSpeedRPM -= 50;
         } else if (gamepad1.dpadDownWasPressed()) {
             shooterSpeedRPM += 50;
-        }
-//        else if (gamepad1.dpadLeftWasPressed()) {
-//            shooterSpeedRPM = shooter.SHOOTER_CLOSE_SPEED;
-//        } else if (gamepad1.dpadRightWasPressed()) {
-//            shooterSpeedRPM = shooter.SHOOTER_FAR_SPEED;
-//        }
-
-        else if (gamepad1.dpadRightWasPressed()) {
+        } else if (gamepad1.dpadRightWasPressed()) {
             backSpinnerSpeedRPM += 100;
         } else if (gamepad1.dpadLeftWasPressed()) {
             backSpinnerSpeedRPM -= 100;
@@ -145,6 +179,15 @@ public class TeleOp_New extends OpMode {
 
         telemetry.addData("Backspin Target", backSpinnerSpeedRPM);
         telemetry.addData("Backspin Velocity", shooter.getBackSpinVelocity());
+
+        telemetry.addLine("---------");
+
+        telemetry.addData("Aiming (HOLD Y)", inaimingloop);
+        telemetry.addData("Limelight x-err.", limelight.getXError());
+        telemetry.addData("Err.", error);
+        telemetry.addData("Corr.", correction);
+//        telemetry.addData("DIST (EST)", shooter.getDistance());
+//        telemetry.addData("Limelight Ta", limelight.getTa());
 
         telemetry.update();
     }
