@@ -20,14 +20,14 @@ public class ControlHub {
     private final HardwareMap hardwareMap;
 
     public enum BotIdentification {
-        BIOBUZZ_COMPETITION_1,
+        BIOBUZZ_COMPETITION,
         BIOBUZZ_COMPETITION_2,
         UNKNOWN
     }
 
     // This is the bot identification that will be used if the robot doesn't have a properly
     // configured ControlHub.txt.
-    public static final BotIdentification defaultBotIdentification = BotIdentification.BIOBUZZ_COMPETITION_1;
+    public static final BotIdentification defaultBotIdentification = BotIdentification.BIOBUZZ_COMPETITION;
 
     private final String fileName;
 
@@ -104,8 +104,8 @@ public class ControlHub {
 
     public String botIdentificationToString(BotIdentification botIdentification) {
         switch (botIdentification) {
-            case BIOBUZZ_COMPETITION_1:
-                return "BIOBUZZ_COMPETITION_1";
+            case BIOBUZZ_COMPETITION:
+                return "BIOBUZZ_COMPETITION";
             case BIOBUZZ_COMPETITION_2:
                 return "BIOBUZZ_COMPETITION_2";
             default:
@@ -119,8 +119,8 @@ public class ControlHub {
         }
 
         switch (string) {
-            case "BIOBUZZ_COMPETITION_1":
-                return BotIdentification.BIOBUZZ_COMPETITION_1;
+            case "BIOBUZZ_COMPETITION":
+                return BotIdentification.BIOBUZZ_COMPETITION;
             case "BIOBUZZ_COMPETITION_2":
                 return BotIdentification.BIOBUZZ_COMPETITION_2;
             default:
@@ -130,7 +130,7 @@ public class ControlHub {
 
     public Follower createRobotSpecificFollower() {
         switch (getBotIdentification()) {
-            case BIOBUZZ_COMPETITION_1:
+            case BIOBUZZ_COMPETITION:
                 return ConstantsBioBuzzCompetitionBot.create(hardwareMap);
             case BIOBUZZ_COMPETITION_2:
                 return ConstantsBioBuzzNew.create(hardwareMap);

@@ -133,13 +133,13 @@ public class TeleOp_New extends OpMode {
         } else if (gamepad1.rightBumperWasPressed()) {
             shooting = true;
             shotTimer.reset();
+            shooter.setBackSpinTargetVelocity(0);
         } else if (gamepad1.left_trigger_pressed) {
             collector.setCollectorSpeed(Collector.CollectorMode.COLLECT);
             collector.setCollector();
 
             shooter.setTargetVelocity(0);
             shooter.setShooterServos(false);
-            shooter.setBackSpinTargetVelocity(0);
         } else if (gamepad1.a) {
             collector.setCollectorSpeed(Collector.CollectorMode.REVERSED);
             collector.setCollector();
