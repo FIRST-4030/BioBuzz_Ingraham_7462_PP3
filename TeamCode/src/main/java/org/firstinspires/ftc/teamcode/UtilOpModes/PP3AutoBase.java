@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.UtilOpModes;
 
-import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.groups.Groups.sequential;
@@ -41,7 +40,7 @@ public class PP3AutoBase extends OpMode {
         Scheduler.reset();
         //initializes follower
 //        follower = Constants.create(hardwareMap);
-        follower = controlHub.getRobotSpecificPedroConstants();
+        follower = controlHub.createRobotSpecificFollower();
 
         //sets pose to "start" PUT START POSE HERE
         follower.setPose(poses.startPosLeft);

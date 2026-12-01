@@ -1,13 +1,10 @@
 package org.firstinspires.ftc.teamcode.OpModes;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.generalUtilities.Blackboard;
 import org.firstinspires.ftc.teamcode.BiobuzzLimelight;
 import org.firstinspires.ftc.teamcode.Collector;
 import org.firstinspires.ftc.teamcode.BiobuzzShooter;
@@ -33,7 +30,7 @@ public class TeleOp_New extends OpMode {
 
     boolean shooting = false;
 
-    boolean inaimingloop = false;
+    boolean inAimingLoop = false;
     double error = 0;
     double correction = 0;
 
@@ -91,13 +88,13 @@ public class TeleOp_New extends OpMode {
 
         shooter.overridePower();
 
-        if (gamepad1.yWasPressed() && !inaimingloop) {
-            inaimingloop = true;
-        } else if (gamepad1.yWasReleased() && inaimingloop) {
-            inaimingloop = false;
+        if (gamepad1.yWasPressed() && !inAimingLoop) {
+            inAimingLoop = true;
+        } else if (gamepad1.yWasReleased() && inAimingLoop) {
+            inAimingLoop = false;
         }
 
-        if (inaimingloop) {
+        if (inAimingLoop) {
             double Pterm = 0.01;
             error = limelight.getXError();
 
@@ -120,9 +117,9 @@ public class TeleOp_New extends OpMode {
         }
 
         if (gamepad1.dpadUpWasPressed()) {
-            shooterSpeedRPM -= 50;
-        } else if (gamepad1.dpadDownWasPressed()) {
             shooterSpeedRPM += 50;
+        } else if (gamepad1.dpadDownWasPressed()) {
+            shooterSpeedRPM -= 50;
         } else if (gamepad1.dpadRightWasPressed()) {
             backSpinnerSpeedRPM += 100;
         } else if (gamepad1.dpadLeftWasPressed()) {
@@ -182,7 +179,7 @@ public class TeleOp_New extends OpMode {
 
         telemetry.addLine("---------");
 
-        telemetry.addData("Aiming (HOLD Y)", inaimingloop);
+        telemetry.addData("Aiming (HOLD Y)", inAimingLoop);
         telemetry.addData("Limelight x-err.", limelight.getXError());
         telemetry.addData("Err.", error);
         telemetry.addData("Corr.", correction);

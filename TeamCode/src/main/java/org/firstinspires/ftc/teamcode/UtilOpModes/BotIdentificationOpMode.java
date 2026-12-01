@@ -16,6 +16,7 @@ This is useful, because the exact same opModes can account for different robots'
 and weight, such as when using a demo robot to test an opMode that should eventually run on the
 competition robot.
  */
+
 @TeleOp(name="Bot Identification Manager", group = "Util")
 public class BotIdentificationOpMode extends OpMode {
 
@@ -36,8 +37,8 @@ public class BotIdentificationOpMode extends OpMode {
         telemetry.addLine("   X   - Get ControlHub file name");
         telemetry.addLine("   Y   - Get Current bot identification");
 
-        telemetry.addLine("   LB - Define bot as BIOBUZZ_DEMO");
-        telemetry.addLine("   RB - Define bot as BIOBUZZ_COMPETITION");
+        telemetry.addLine("   LB - Define bot as BIOBUZZ_COMPETITION_1");
+        telemetry.addLine("   RB - Define bot as BIOBUZZ_COMPETITION_2");
 
         if (gamepad1.aWasReleased()) {
             try {
@@ -73,7 +74,7 @@ public class BotIdentificationOpMode extends OpMode {
             // CONTROLS FOR SETTING THE BOT IDENTIFICATION OF THE ROBOT
         } else if (gamepad1.leftBumperWasReleased()) {
             try {
-                controlHub.initializeControlHub(ControlHub.BotIdentification.BIOBUZZ_DEMO);
+                controlHub.initializeControlHub(ControlHub.BotIdentification.BIOBUZZ_COMPETITION_1);
                 operation = "Bot = " + controlHub.getBotIdentification();
 
             } catch (IOException e) {
@@ -82,7 +83,7 @@ public class BotIdentificationOpMode extends OpMode {
 
         } else if (gamepad1.rightBumperWasReleased()) {
             try {
-                controlHub.initializeControlHub(ControlHub.BotIdentification.BIOBUZZ_COMPETITION);
+                controlHub.initializeControlHub(ControlHub.BotIdentification.BIOBUZZ_COMPETITION_2);
                 operation = "Bot = " + controlHub.getBotIdentification();
             } catch (IOException e) {
                 throw new RuntimeException(e);

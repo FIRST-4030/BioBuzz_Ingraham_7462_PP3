@@ -2,10 +2,7 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 /**
  * Shooter Class.  Implements a feed forward plus feed back control system
@@ -21,14 +18,14 @@ public class Shooter {
     // Set Kp to zero when tuning the Kvelo term!!
     private double Kp = 0;  // no gain in improvement when increasing beyond this
 
-    private static final double   GEAR_RATIO = 0.5;
+    private static final double GEAR_RATIO = 0.5;
 
     private double targetVelocity = 0;  // rotations per second (max is ~40)
     private double veloPower = 0; // used for determining Kp
 
     /**
      * Shooter Constructor
-     * @param hardwareMap FTC harware map
+     * @param hardwareMap FTC hardware map
      * //@param leftName  The config file name for the motor
      * @param dir Direction Boolean
      */
@@ -57,6 +54,7 @@ public class Shooter {
         //nectarShooter.setPower(setPower);
         pollenShooter.setPower(setPower);
     }
+
     private void setMotorDirection(Boolean dir) {
         //True = forward, false = backwards
         if (dir) {

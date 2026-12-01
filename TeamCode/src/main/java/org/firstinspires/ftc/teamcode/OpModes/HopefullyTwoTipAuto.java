@@ -36,8 +36,8 @@ import java.util.function.BooleanSupplier;
 import java.util.stream.IntStream;
 
 @Disabled
-@Autonomous(name = "two tip auto")
-public class hopefullyTwoTipAuto extends OpMode {
+@Autonomous(name = "Two Tip Auto")
+public class HopefullyTwoTipAuto extends OpMode {
 
     //April Tags corresponding numbers
     private final int[] BLUE_SCORING = {38, 39, 40, 41};
@@ -98,12 +98,12 @@ public class hopefullyTwoTipAuto extends OpMode {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         shooter = new BiobuzzShooter(hardwareMap, ll);
 
-        //april tag pipeline
+        //April tag pipeline
         limelight.pipelineSwitch(2);
 
         //Reset movements
         Scheduler.reset();
-        follower = controlHub.getRobotSpecificPedroConstants();
+        follower = controlHub.createRobotSpecificFollower();
 
         //sets pose to "start"
         follower.setPose(poses.startPosRight);
@@ -219,7 +219,7 @@ public class hopefullyTwoTipAuto extends OpMode {
      *
      * @param IDs an array of the wanted ids corresponding numbers
      *
-     * @return returns true if can see wanted ID(s)
+     * @return returns true if wanted ID(s) can be seen
      */
     public boolean canSeeID(int[] IDs) {
         List<LLResultTypes.FiducialResult> tags = llResult.getFiducialResults();

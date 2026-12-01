@@ -15,11 +15,7 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
-import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.generalUtilities.Blackboard;
@@ -29,11 +25,10 @@ import org.firstinspires.ftc.teamcode.ControlHub;
 import org.firstinspires.ftc.teamcode.Limelight;
 import org.firstinspires.ftc.teamcode.Poses;
 
-import java.util.List;
 import java.util.function.BooleanSupplier;
 
-@Autonomous(name = "right side park")
-public class limelightRSPark extends OpMode {
+@Autonomous(name = "Right Side Park")
+public class LimeLightRSPark extends OpMode {
     //Components and stuff
     ControlHub controlHub;
     private Follower follower;
@@ -73,12 +68,12 @@ public class limelightRSPark extends OpMode {
         limelight = new Limelight(hardwareMap);
         shooter = new BiobuzzShooter(hardwareMap, limelight);
 
-        //april tag pipeline
+        //April tag pipeline
         limelight.setPipeline(1);
 
         //Reset movements
         Scheduler.reset();
-        follower = controlHub.getRobotSpecificPedroConstants();
+        follower = controlHub.createRobotSpecificFollower();
 
         //sets pose to "start"
         follower.setPose(poses.startPosRight);
@@ -112,7 +107,7 @@ public class limelightRSPark extends OpMode {
     }
 
     /**
-     * Runs every something i honestly don't know
+     * Runs every something I honestly don't know
      **/
     @Override
     public void loop() {
@@ -131,8 +126,6 @@ public class limelightRSPark extends OpMode {
      * Important Lambdas:   instant runs a code bite
      * follow schedules a path to follow
      * wait until waits until a bool is met
-     *
-     * @return returns sequential containing the routine
      **/
     public BooleanSupplier isAtVelocity = () -> shooter.atSpeed();
 

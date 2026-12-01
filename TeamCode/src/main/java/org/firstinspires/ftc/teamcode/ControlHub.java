@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.pedro.ConstantsBioBuzzCompetitionBot;
-import org.firstinspires.ftc.teamcode.pedro.ConstantsBioBuzzDemoBot;
+import org.firstinspires.ftc.teamcode.pedro.ConstantsBioBuzzNew;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -20,14 +20,14 @@ public class ControlHub {
     private final HardwareMap hardwareMap;
 
     public enum BotIdentification {
-        BIOBUZZ_COMPETITION,
-        BIOBUZZ_DEMO,
+        BIOBUZZ_COMPETITION_1,
+        BIOBUZZ_COMPETITION_2,
         UNKNOWN
     }
 
     // This is the bot identification that will be used if the robot doesn't have a properly
     // configured ControlHub.txt.
-    public static final BotIdentification defaultBotIdentification = BotIdentification.BIOBUZZ_COMPETITION;
+    public static final BotIdentification defaultBotIdentification = BotIdentification.BIOBUZZ_COMPETITION_1;
 
     private final String fileName;
 
@@ -104,10 +104,10 @@ public class ControlHub {
 
     public String botIdentificationToString(BotIdentification botIdentification) {
         switch (botIdentification) {
-            case BIOBUZZ_COMPETITION:
-                return "BIOBUZZ_COMPETITION";
-            case BIOBUZZ_DEMO:
-                return "BIOBUZZ_DEMO";
+            case BIOBUZZ_COMPETITION_1:
+                return "BIOBUZZ_COMPETITION_1";
+            case BIOBUZZ_COMPETITION_2:
+                return "BIOBUZZ_COMPETITION_2";
             default:
                 return "UNKNOWN";
         }
@@ -119,21 +119,21 @@ public class ControlHub {
         }
 
         switch (string) {
-            case "BIOBUZZ_COMPETITION":
-                return BotIdentification.BIOBUZZ_COMPETITION;
-            case "BIOBUZZ_DEMO":
-                return BotIdentification.BIOBUZZ_DEMO;
+            case "BIOBUZZ_COMPETITION_1":
+                return BotIdentification.BIOBUZZ_COMPETITION_1;
+            case "BIOBUZZ_COMPETITION_2":
+                return BotIdentification.BIOBUZZ_COMPETITION_2;
             default:
                 return BotIdentification.UNKNOWN;
         }
     }
 
-    public Follower getRobotSpecificPedroConstants() {
+    public Follower createRobotSpecificFollower() {
         switch (getBotIdentification()) {
-            case BIOBUZZ_COMPETITION:
+            case BIOBUZZ_COMPETITION_1:
                 return ConstantsBioBuzzCompetitionBot.create(hardwareMap);
-            case BIOBUZZ_DEMO:
-                return ConstantsBioBuzzDemoBot.create(hardwareMap);
+            case BIOBUZZ_COMPETITION_2:
+                return ConstantsBioBuzzNew.create(hardwareMap);
             default:
                 return ConstantsBioBuzzCompetitionBot.create(hardwareMap); // Return competition constants
         }
@@ -141,7 +141,7 @@ public class ControlHub {
 
     public void processBotIdentificationTelemetry(Telemetry telemetry) {
         telemetry.addLine("--- BOT IDENTIFICATION ---");
-        telemetry.addData("This robot will use the pedro constants for", this.botIdentificationToString(this.getBotIdentification()));
+        telemetry.addData("This robot will use the Pedro constants for", this.botIdentificationToString(this.getBotIdentification()));
         if (this.isFallBack()) {
             telemetry.addLine("");
             telemetry.addLine("(WARNING: this is a fallback; bot identification is not configured or ControlHub.txt is " +

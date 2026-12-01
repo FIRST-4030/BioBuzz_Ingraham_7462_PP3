@@ -28,8 +28,8 @@ import org.firstinspires.ftc.teamcode.Poses;
 
 import java.util.function.BooleanSupplier;
 
-@Autonomous(name = "Left side park auto")
-public class limelightLSPark extends OpMode {
+@Autonomous(name = "Left Side Park")
+public class LimeLightLSPark extends OpMode {
     //Components and stuff
     ControlHub controlHub;
     private Follower follower;
@@ -74,12 +74,12 @@ public class limelightLSPark extends OpMode {
         limelight = new Limelight(hardwareMap);
         shooter = new BiobuzzShooter(hardwareMap, limelight);
 
-        //april tag pipeline
+        //April tag pipeline
         limelight.setPipeline(1);
 
         //Reset movements
         Scheduler.reset();
-        follower = controlHub.getRobotSpecificPedroConstants();
+        follower = controlHub.createRobotSpecificFollower();
 
         //sets pose to "start"
         follower.setPose(poses.startPosLeft);
@@ -114,8 +114,6 @@ public class limelightLSPark extends OpMode {
      * Important Lambdas:   instant runs a code bite
      * follow schedules a path to follow
      * wait until waits until a bool is met
-     *
-     * @return returns sequential containing the routine
      **/
     public BooleanSupplier isAtVelocity = () -> shooter.atSpeed();
 
