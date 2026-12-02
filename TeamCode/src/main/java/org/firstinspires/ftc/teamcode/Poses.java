@@ -3,8 +3,6 @@ package org.firstinspires.ftc.teamcode;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.math.Pose;
 
-import org.firstinspires.ftc.teamcode.pedro.procedures.ForesightTuner;
-
 public class Poses {
     private final double FORWARD = 90;
     private final double ROBOT_SIZE = 16;
