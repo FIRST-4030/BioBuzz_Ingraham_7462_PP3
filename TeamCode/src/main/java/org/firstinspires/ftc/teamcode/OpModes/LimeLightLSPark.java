@@ -62,6 +62,10 @@ public class LimeLightLSPark extends OpMode {
         return curve(currentPose, poses.of(24, 24), poses.parkPosLeft).linear(currentPose, poses.parkPosLeft);
     }
 
+    private Path shootToOppositeSideShoot(){
+        return curve(poses.shootPosLeft, poses.middle, poses.oppositeSideShootPosLeft).linear(poses.shootPosLeft, poses.oppositeSideShootPosLeft);
+    }
+
 
     /**
      * Set stuff up
@@ -119,20 +123,15 @@ public class LimeLightLSPark extends OpMode {
 
     private Command autoLogic() {
 
-        CommandBuilder sequential = sequential(
+        return sequential(
                 instant(() -> {
                     collector.setCollectorSpeed(Collector.CollectorMode.COLLECT);
                     shooter.setShooterServos(false);
                     shooter.resetTargetVelocity();
-                    //shooter.setBackSpinPower(0.8);
-                    shooter.setBackSpinTargetVelocity(5000);
+                    shooter.setBackSpinTargetVelocity(1700);
                 }),
                 follow(follower, startToShoot()),
-//                waitUntil(() ->
-//                        limelight.canSeeHiveCell(Limelight.HiveCell.RED_AUDIENCE) ||
-//                        limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_SCORING)
-//                ),
-                instant(() -> shooter.setTargetVelocity(-1440)),
+                instant(() -> shooter.setTargetVelocity(-1700)),
                 lazy(() -> waitUntil(isAtVelocity)),
                 waitMs(2000),
                 instant(() -> shooter.setShooterServos(true)),
@@ -146,16 +145,12 @@ public class LimeLightLSPark extends OpMode {
                 }),
                 follow(follower, preCollectToCollect()),
                 follow(follower, collectToShoot()),
-//                waitUntil(() ->
-//                        limelight.canSeeHiveCell(Limelight.HiveCell.RED_AUDIENCE) ||
-//                        limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_SCORING)
-//                ),
+                follow(follower, shootToOppositeSideShoot()),
                 lazy(() -> waitUntil(isAtVelocity)),
                 instant(() -> shooter.setShooterServos(true)),
                 waitMs(5000),
                 instant(() -> shooter.setShooterServos(false))
         );
-        return sequential;
     }
 
 

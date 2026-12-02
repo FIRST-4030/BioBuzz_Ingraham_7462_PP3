@@ -18,12 +18,12 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
-import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.generalUtilities.Blackboard;
+import org.firstinspires.ftc.teamcode.BiobuzzLimelight;
 import org.firstinspires.ftc.teamcode.BiobuzzShooter;
 import org.firstinspires.ftc.teamcode.Collector;
 import org.firstinspires.ftc.teamcode.ControlHub;
@@ -31,31 +31,16 @@ import org.firstinspires.ftc.teamcode.Limelight;
 import org.firstinspires.ftc.teamcode.Poses;
 
 import java.util.Arrays;
-import java.util.List;
 import java.util.function.BooleanSupplier;
-import java.util.stream.IntStream;
 
-@Disabled
 @Autonomous(name = "Two Tip Auto")
 public class HopefullyTwoTipAuto extends OpMode {
-
-    //April Tags corresponding numbers
-    private final int[] BLUE_SCORING = {38, 39, 40, 41};
-    private final int[] BLUE_AUDIENCE = {42, 43, 44, 45};
-    private final int[] RED_SCORING = {34, 35, 36, 37};
-    private final int[] RED_AUDIENCE = {31, 32, 33, 34};
-
-    //What auto should do
-    private final boolean shouldCollect = false;
-
     //Components and stuff
     ControlHub controlHub;
     private Follower follower;
     private Collector collector;
-    private Limelight ll;
     private BiobuzzShooter shooter;
-    private Limelight3A limelight;
-    private LLResult llResult;
+    private BiobuzzLimelight limelight;
 
     //bank of poses
     Poses poses = new Poses();
@@ -94,19 +79,19 @@ public class HopefullyTwoTipAuto extends OpMode {
         //initialize components
         controlHub = new ControlHub(hardwareMap);
         collector = new Collector(hardwareMap);
-        ll = new Limelight(hardwareMap);
-        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        Limelight ll = new Limelight(hardwareMap);
+        limelight = new BiobuzzLimelight(hardwareMap);
         shooter = new BiobuzzShooter(hardwareMap, ll);
 
         //April tag pipeline
-        limelight.pipelineSwitch(2);
+        limelight.setPipeline(2);
 
         //Reset movements
         Scheduler.reset();
         follower = controlHub.createRobotSpecificFollower();
 
         //sets pose to "start"
-        follower.setPose(poses.startPosRight);
+        follower.setPose(poses.startPosLeft);
         follower.update();
     }
 
@@ -123,7 +108,6 @@ public class HopefullyTwoTipAuto extends OpMode {
             }
         }
 
-        telemetry.addData("[B: If should collect]", shouldCollect);
         telemetry.addLine("[RB + B: RED ALLIANCE]");
         telemetry.addData("Alliance", Blackboard.getAlliance());
     }
@@ -143,9 +127,19 @@ public class HopefullyTwoTipAuto extends OpMode {
     public void loop() {
         shooter.overridePower();
         collector.setCollector();
-        llResult = limelight.getLatestResult();
+        limelight.update();
         Scheduler.execute();
         follower.update();
+        telemetry.addData("can see starting up", limelight.canSeeTagWithID(BiobuzzLimelight.tagIDs.STARTING_UP));
+        telemetry.addData("can see REDAUD", limelight.canSeeTagWithID(BiobuzzLimelight.tagIDs.RED_AUDIENCE));
+        telemetry.addData("can see RED", limelight.canSeeTagWithID(BiobuzzLimelight.tagIDs.RED));
+        telemetry.addData("can see BLLUE", limelight.canSeeTagWithID(BiobuzzLimelight.tagIDs.BLUE));
+        telemetry.addData("tags", Arrays.toString(limelight.getCorrespondingIDs(BiobuzzLimelight.tagIDs.RED_SCORING)));
+        telemetry.addData("tags", Arrays.toString(limelight.getCorrespondingIDs(BiobuzzLimelight.tagIDs.RED_AUDIENCE)));
+        telemetry.addData("tags", Arrays.toString(limelight.getCorrespondingIDs(BiobuzzLimelight.tagIDs.BLUE_SCORING)));
+        telemetry.addData("tags", Arrays.toString(limelight.getCorrespondingIDs(BiobuzzLimelight.tagIDs.BLUE_AUDIENCE)));
+        telemetry.addData("seen tags", limelight.getSeenIDs());
+
     }
 
     public BooleanSupplier isAtVelocity = () -> shooter.atSpeed();
@@ -155,18 +149,17 @@ public class HopefullyTwoTipAuto extends OpMode {
      *
      * @return a sequential well well well
      */
-    private Command shoot(int[] tagsToLookFor){
+    private Command shoot(BiobuzzLimelight.tagIDs tagsToLookFor, int backSpinTargetVelo, int targetVelo){
         return sequential(
             instant(()->{
                 shooter.setShooterServos(false);
                 shooter.resetTargetVelocity();
-                shooter.setBackSpinPower(0.8);
-                shooter.setBackSpinTargetVelocity(5000);
-                shooter.setTargetVelocity(-1460);
+                shooter.setBackSpinTargetVelocity(backSpinTargetVelo);
+                shooter.setTargetVelocity(targetVelo);
             }),
-            waitUntil(() -> canSeeID(BLUE_SCORING) || canSeeID(RED_AUDIENCE)),
+            waitUntil(() -> limelight.canSeeTagWithID(tagsToLookFor)),
             lazy(() -> waitUntil(isAtVelocity)),
-            waitMs(2000),
+            waitMs(1000),
             instant(() -> shooter.setShooterServos(true))
         );
     }
@@ -178,21 +171,26 @@ public class HopefullyTwoTipAuto extends OpMode {
      */
     private Command autoLogic() {
         return sequential(
-                instant(() -> collector.setCollectorSpeed(Collector.CollectorMode.COLLECT)),
+                instant(() -> {
+                    collector.setCollectorSpeed(Collector.CollectorMode.COLLECT);
+                    shooter.setShooterServos(false);
+                }),
                 follow(follower, startToShoot()),
-                instant(()-> schedule(shoot(IntStream.concat(Arrays.stream(BLUE_SCORING), Arrays.stream(RED_AUDIENCE)).toArray()))),
+                instant(()-> schedule(shoot(BiobuzzLimelight.tagIDs.RED_AUDIENCE, 1700, -1700))),
+                waitMs(3500),
                 follow(follower, shootToPreCollect()),
+                instant(()->shooter.setShooterServos(false)),
                 follow(follower, preCollectToCollect()),
                 follow(follower , collectToShoot()),
                 instant(() -> {
-                    if (canSeeID(BLUE_SCORING) || canSeeID(RED_AUDIENCE)){
-                        schedule(shoot(IntStream.concat(Arrays.stream(BLUE_SCORING), Arrays.stream(RED_AUDIENCE)).toArray()));
+                    if (limelight.canSeeTagWithID(BiobuzzLimelight.tagIDs.STARTING_UP)){
+                        schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_UP, 1700, -1700));
                     } else {
                         follow(follower, shootToOppositeSideShoot());
-                        schedule(shoot(IntStream.concat(Arrays.stream(BLUE_AUDIENCE), Arrays.stream(RED_SCORING)).toArray()));
+                        schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_DOWN, 1700, -1700));
                     }
                 })
-                //TODO color blob detection for collecting more or flower collection for an extra tip
+                //TODO flower power
         );
     }
 
@@ -212,23 +210,5 @@ public class HopefullyTwoTipAuto extends OpMode {
                 ),
                 lazy(() -> follow(follower, robotToPark()))
         );
-    }
-
-    /**
-     * can limelight see IDs
-     *
-     * @param IDs an array of the wanted ids corresponding numbers
-     *
-     * @return returns true if wanted ID(s) can be seen
-     */
-    public boolean canSeeID(int[] IDs) {
-        List<LLResultTypes.FiducialResult> tags = llResult.getFiducialResults();
-        if (tags == null) return false;
-        for (LLResultTypes.FiducialResult tag : tags) {
-            for (int ID: IDs) {
-                if(ID == tag.getFiducialId()) return true;
-            }
-        }
-        return false;
     }
 }
