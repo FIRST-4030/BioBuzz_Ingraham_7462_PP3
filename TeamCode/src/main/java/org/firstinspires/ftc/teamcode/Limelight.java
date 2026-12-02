@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
-
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.LLStatus;
@@ -63,26 +61,26 @@ public class Limelight {
 
     public HiveCell getHiveCellFromTagID(int tagID) {
         switch (tagID) {
-            case 34:
-            case 35:
-            case 36:
-            case 37:
-                return HiveCell.RED_SCORING;
             case 30:
             case 31:
             case 32:
             case 33:
                 return HiveCell.RED_AUDIENCE;
-            case 42:
-            case 43:
-            case 44:
-            case 45:
-                return HiveCell.BLUE_AUDIENCE;
+            case 34:
+            case 35:
+            case 36:
+            case 37:
+                return HiveCell.RED_SCORING;
             case 38:
             case 39:
             case 40:
             case 41:
                 return HiveCell.BLUE_SCORING;
+            case 42:
+            case 43:
+            case 44:
+            case 45:
+                return HiveCell.BLUE_AUDIENCE;
             default:
                 return HiveCell.NONE;
         }

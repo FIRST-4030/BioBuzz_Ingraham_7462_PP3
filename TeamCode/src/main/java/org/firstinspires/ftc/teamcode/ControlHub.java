@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.pedro.ConstantsBioBuzzCompetitionBot;
-import org.firstinspires.ftc.teamcode.pedro.ConstantsBioBuzzNew;
+import org.firstinspires.ftc.teamcode.pedro.ConstantsBioBuzzDemoBot;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -21,7 +21,7 @@ public class ControlHub {
 
     public enum BotIdentification {
         BIOBUZZ_COMPETITION,
-        BIOBUZZ_COMPETITION_2,
+        DEMO,
         UNKNOWN
     }
 
@@ -106,8 +106,8 @@ public class ControlHub {
         switch (botIdentification) {
             case BIOBUZZ_COMPETITION:
                 return "BIOBUZZ_COMPETITION";
-            case BIOBUZZ_COMPETITION_2:
-                return "BIOBUZZ_COMPETITION_2";
+            case DEMO:
+                return "DEMO";
             default:
                 return "UNKNOWN";
         }
@@ -121,8 +121,8 @@ public class ControlHub {
         switch (string) {
             case "BIOBUZZ_COMPETITION":
                 return BotIdentification.BIOBUZZ_COMPETITION;
-            case "BIOBUZZ_COMPETITION_2":
-                return BotIdentification.BIOBUZZ_COMPETITION_2;
+            case "DEMO":
+                return BotIdentification.DEMO;
             default:
                 return BotIdentification.UNKNOWN;
         }
@@ -132,8 +132,8 @@ public class ControlHub {
         switch (getBotIdentification()) {
             case BIOBUZZ_COMPETITION:
                 return ConstantsBioBuzzCompetitionBot.create(hardwareMap);
-            case BIOBUZZ_COMPETITION_2:
-                return ConstantsBioBuzzNew.create(hardwareMap);
+            case DEMO:
+                return ConstantsBioBuzzDemoBot.create(hardwareMap);
             default:
                 return ConstantsBioBuzzCompetitionBot.create(hardwareMap); // Return competition constants
         }

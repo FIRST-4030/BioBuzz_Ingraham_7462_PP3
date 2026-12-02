@@ -38,7 +38,7 @@ public class BotIdentificationOpMode extends OpMode {
         telemetry.addLine("   Y   - Get Current bot identification");
 
         telemetry.addLine("   LB - Define bot as BIOBUZZ_COMPETITION");
-        telemetry.addLine("   RB - Define bot as BIOBUZZ_COMPETITION_2");
+        telemetry.addLine("   RB - Define bot as DEMO");
 
         if (gamepad1.aWasReleased()) {
             try {
@@ -83,7 +83,7 @@ public class BotIdentificationOpMode extends OpMode {
 
         } else if (gamepad1.rightBumperWasReleased()) {
             try {
-                controlHub.initializeControlHub(ControlHub.BotIdentification.BIOBUZZ_COMPETITION_2);
+                controlHub.initializeControlHub(ControlHub.BotIdentification.DEMO);
                 operation = "Bot = " + controlHub.getBotIdentification();
             } catch (IOException e) {
                 throw new RuntimeException(e);
