@@ -6,8 +6,6 @@ import com.qualcomm.hardware.limelightvision.LLStatus;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.generalUtilities.Blackboard;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,12 +44,6 @@ public class BiobuzzLimelight {
     public void update() {
         latestResult = limelight3A.getLatestResult();
         Status = limelight3A.getStatus();
-    }
-
-    public void autoSetPipeline(){
-        if (Blackboard.Alliance.RED == Blackboard.getAlliance()) setPipeline(0);
-        else if (Blackboard.Alliance.BLUE == Blackboard.getAlliance()) setPipeline(1);
-        else setPipeline(2);
     }
 
     public void setPipeline(int pipeline) {
@@ -111,6 +103,10 @@ public class BiobuzzLimelight {
         return true;
     }
 
+    public int getAmountOfSeenTage(){
+        return latestResult.getFiducialResults().size();
+    }
+
     public double getXError() {
         return latestResult.getTx();
     }
@@ -145,12 +141,12 @@ public class BiobuzzLimelight {
         return new int[] {0};
     }
 
-    public String getSeenIDs(){
+    public  List<Integer> getSeenIDs(){
         List<Integer> ids = new ArrayList<>();
         List<LLResultTypes.FiducialResult> seenTags = latestResult.getFiducialResults();
         for (LLResultTypes.FiducialResult tag: seenTags){
             ids.add(tag.getFiducialId());
         }
-        return ids.toString();
+        return ids;
     }
 }

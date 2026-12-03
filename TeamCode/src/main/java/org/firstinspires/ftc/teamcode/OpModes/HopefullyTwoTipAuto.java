@@ -62,8 +62,16 @@ public class HopefullyTwoTipAuto extends OpMode {
         return line(poses.preCollectPoseLeft, poses.collectPosLeft).facingPoint(poses.collectPosLeft);
     }
 
-    private Path shootToOppositeSideShoot(){
-        return curve(poses.shootPosLeft, poses.middle, poses.oppositeSideShootPosLeft).linear(poses.shootPosLeft, poses.oppositeSideShootPosLeft);
+    private Path checkToOppositeSide(){
+        return curve(poses.hiveCheckPos, poses.oppShootContPos, poses.oppositeSideShootPosLeft).linear(poses.hiveCheckPos, poses.oppositeSideShootPosLeft);
+    }
+
+    private Path collectToCheck() {
+        return line(poses.collectPosLeft, poses.hiveCheckPos).facingPoint(poses.upHivePos);
+    }
+
+    private Path checkToShoot() {
+        return line(poses.hiveCheckPos, poses.shootPosLeft).linear(poses.hiveCheckPos, poses.shootPosLeft);
     }
 
     private Path robotToPark() {
@@ -138,7 +146,7 @@ public class HopefullyTwoTipAuto extends OpMode {
         telemetry.addData("tags", Arrays.toString(limelight.getCorrespondingIDs(BiobuzzLimelight.tagIDs.RED_AUDIENCE)));
         telemetry.addData("tags", Arrays.toString(limelight.getCorrespondingIDs(BiobuzzLimelight.tagIDs.BLUE_SCORING)));
         telemetry.addData("tags", Arrays.toString(limelight.getCorrespondingIDs(BiobuzzLimelight.tagIDs.BLUE_AUDIENCE)));
-        telemetry.addData("seen tags", limelight.getSeenIDs());
+        telemetry.addData("seen tags", limelight.getSeenIDs().toString());
 
     }
 
@@ -154,13 +162,15 @@ public class HopefullyTwoTipAuto extends OpMode {
             instant(()->{
                 shooter.setShooterServos(false);
                 shooter.resetTargetVelocity();
+                collector.setCollectorSpeed(Collector.CollectorMode.COLLECT);
                 shooter.setBackSpinTargetVelocity(backSpinTargetVelo);
                 shooter.setTargetVelocity(targetVelo);
             }),
             waitUntil(() -> limelight.canSeeTagWithID(tagsToLookFor)),
             lazy(() -> waitUntil(isAtVelocity)),
             waitMs(1000),
-            instant(() -> shooter.setShooterServos(true))
+            instant(() -> shooter.setShooterServos(true)),
+            waitMs(3500)
         );
     }
 
@@ -176,21 +186,29 @@ public class HopefullyTwoTipAuto extends OpMode {
                     shooter.setShooterServos(false);
                 }),
                 follow(follower, startToShoot()),
-                instant(()-> schedule(shoot(BiobuzzLimelight.tagIDs.RED_AUDIENCE, 1700, -1700))),
+                instant(()-> schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_UP, 1700, -1750))),
                 waitMs(3500),
+                instant(() -> collector.setCollectorSpeed(Collector.CollectorMode.REVERSED)),
                 follow(follower, shootToPreCollect()),
                 instant(()->shooter.setShooterServos(false)),
+                instant(() -> collector.setCollectorSpeed(Collector.CollectorMode.COLLECT)),
                 follow(follower, preCollectToCollect()),
-                follow(follower , collectToShoot()),
-                instant(() -> {
-                    if (limelight.canSeeTagWithID(BiobuzzLimelight.tagIDs.STARTING_UP)){
-                        schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_UP, 1700, -1700));
+                instant(() -> collector.setCollectorSpeed(Collector.CollectorMode.IDLE)),
+                follow(follower , collectToCheck()),
+                waitMs(500),
+                lazy(()-> {
+                    if (limelight.canSeeTagWithID(BiobuzzLimelight.tagIDs.STARTING_UP)) {
+                        return  sequential(
+                                follow(follower, checkToShoot()),
+                                instant(()->schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_UP, 1700, -1700)))
+                        );
                     } else {
-                        follow(follower, shootToOppositeSideShoot());
-                        schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_DOWN, 1700, -1700));
+                        return sequential(
+                                follow(follower, checkToOppositeSide()),
+                                instant(()->schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_DOWN, 1700, -1900)))
+                        );
                     }
                 })
-                //TODO flower power
         );
     }
 
@@ -204,11 +222,20 @@ public class HopefullyTwoTipAuto extends OpMode {
      **/
     private Command autoRoutine() {
         return sequential(
+                instant(() -> {
+                    collector.setCollectorSpeed(Collector.CollectorMode.COLLECT);
+                    shooter.setShooterServos(false);
+                }),
+                follow(follower, startToShoot()),
                 deadline(
                         waitMs(20000),
                         autoLogic()
                 ),
                 lazy(() -> follow(follower, robotToPark()))
         );
+    }
+
+    private Command testRout(){
+        return sequential(instant(()-> schedule(shoot(BiobuzzLimelight.tagIDs.RED_AUDIENCE, 1700, -1700))));
     }
 }

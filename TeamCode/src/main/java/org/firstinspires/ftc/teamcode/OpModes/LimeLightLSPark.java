@@ -65,6 +65,9 @@ public class LimeLightLSPark extends OpMode {
     private Path shootToOppositeSideShoot(){
         return curve(poses.shootPosLeft, poses.middle, poses.oppositeSideShootPosLeft).linear(poses.shootPosLeft, poses.oppositeSideShootPosLeft);
     }
+    private Path oppositeSideShootToShoot(){
+        return curve(poses.oppositeSideShootPosLeft, poses.middle, poses.shootPosLeft).linear(poses.oppositeSideShootPosLeft, poses.shootPosLeft);
+    }
 
 
     /**
@@ -133,13 +136,13 @@ public class LimeLightLSPark extends OpMode {
                 follow(follower, startToShoot()),
                 instant(() -> shooter.setTargetVelocity(-1700)),
                 lazy(() -> waitUntil(isAtVelocity)),
-                waitMs(2000),
+                waitMs(1000),
                 instant(() -> shooter.setShooterServos(true)),
-                waitMs(3000),
+                waitMs(2800),
                 follow(follower, shootToPreCollect()),
                 instant(() -> {
                     collector.setCollectorSpeed(Collector.CollectorMode.REVERSED);
-                    waitMs(1000);
+                    waitMs(500);
                     collector.setCollectorSpeed(Collector.CollectorMode.COLLECT);
                     shooter.setShooterServos(false);
                 }),
@@ -148,8 +151,9 @@ public class LimeLightLSPark extends OpMode {
                 follow(follower, shootToOppositeSideShoot()),
                 lazy(() -> waitUntil(isAtVelocity)),
                 instant(() -> shooter.setShooterServos(true)),
-                waitMs(5000),
-                instant(() -> shooter.setShooterServos(false))
+                waitMs(2800),
+                instant(() -> shooter.setShooterServos(false)),
+                follow(follower, oppositeSideShootToShoot())
         );
     }
 
@@ -164,7 +168,7 @@ public class LimeLightLSPark extends OpMode {
     private Command autoRoutine() {
         return sequential(
                 deadline(
-                        waitMs(22000),
+                        waitMs(24000),
                         autoLogic()
                 ),
                 instant(() -> collector.setCollectorSpeed(Collector.CollectorMode.IDLE)),
