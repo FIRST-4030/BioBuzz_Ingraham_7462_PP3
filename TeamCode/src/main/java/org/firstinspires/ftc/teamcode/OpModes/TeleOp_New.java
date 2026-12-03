@@ -19,7 +19,6 @@ public class TeleOp_New extends OpMode {
 
     IMU imu;
     Limelight limelight;
-    BiobuzzLimelight limelightB;
     Chassis chassis;
     BiobuzzShooter shooter;
     Collector collector;
@@ -40,7 +39,6 @@ public class TeleOp_New extends OpMode {
 
         imu = hardwareMap.get(IMU.class, "imu");
         limelight = new Limelight(hardwareMap);
-        limelightB = new BiobuzzLimelight(hardwareMap);
         chassis = new Chassis(hardwareMap);
         chassis.setMaxSpeed(1.0);
         collector = new Collector(hardwareMap);
@@ -177,14 +175,17 @@ public class TeleOp_New extends OpMode {
         telemetry.addData("Backspin Target", backSpinnerSpeedRPM);
         telemetry.addData("Backspin Velocity", shooter.getBackSpinVelocity());
 
-        telemetry.addLine("---------");
+        telemetry.addLine("-------");
 
         telemetry.addData("Aiming (HOLD Y)", inAimingLoop);
         telemetry.addData("Limelight x-err.", limelight.getXError());
-        telemetry.addData("Err.", error);
-        telemetry.addData("Corr.", correction);
-//        telemetry.addData("DIST (EST)", shooter.getDistance());
-//        telemetry.addData("Limelight Ta", limelight.getTa());
+
+        telemetry.addLine("-------");
+
+        telemetry.addData("Limelight Detections", limelight.getDetections());
+        telemetry.addData("Limelight Ta", limelight.getTa());
+        telemetry.addData("Limelight Single Tag Ta", (limelight.getTa() / limelight.getDetections()));
+        telemetry.addData("DIST (EST)", limelight.getRange());
 
         telemetry.update();
     }

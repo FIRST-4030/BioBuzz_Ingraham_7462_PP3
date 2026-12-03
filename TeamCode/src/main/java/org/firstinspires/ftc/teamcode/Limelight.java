@@ -21,9 +21,6 @@ public class Limelight {
     // the next loop at the earliest.
     private LLResult internalLatestResult;
     private LLStatus internalLatestStatus;
-
-    private final double camera_height = 0;
-    private final double target_height = 0;
     private double goalRange = 1;
 
     public enum HiveCell {
@@ -176,7 +173,7 @@ public class Limelight {
         if (resultHasGoodTargets()) {
             return (Math.abs(internalLatestResult.getTx()) < X_ERROR_THRESHOLD &&
                     Math.abs(internalLatestResult.getTy()) < Y_ERROR_THRESHOLD
-//                    internalLatestResult.getTa() > 0.01 // TODO: TUNE THIS FOR DISTANCE CHECKING FOR AIMING!!!!
+//                    internalLatestResult.getTa() > 0.01 //
             );
         } else {
             return false;
@@ -208,8 +205,20 @@ public class Limelight {
     }
 
     public double getRange() {
-        //goalRange = (target_height - camera_height) / (Math.tan(Math.toRadians(ty) + cameraAngle));
+        double singleTagTa = (getTa() / getDetections());
+        goalRange = (-72.837 * singleTagTa) + 179.52; //cm
         return goalRange;
+    }
+
+    public double getDetections() {
+        LLResult result = getLatestResult();
+        double tagCount = 0;
+
+        if (result != null && result.isValid()) {
+            tagCount = result.getFiducialResults().size();
+        }
+
+        return tagCount;
     }
 
     public void setPipeline(int pipelineID) {
