@@ -169,6 +169,7 @@ public class HopefullyTwoTipAuto extends OpMode {
             waitUntil(() -> limelight.canSeeTagWithID(tagsToLookFor)),
             lazy(() -> waitUntil(isAtVelocity)),
             waitMs(1000),
+
             instant(() -> shooter.setShooterServos(true)),
             waitMs(3500)
         );
@@ -200,12 +201,14 @@ public class HopefullyTwoTipAuto extends OpMode {
                     if (limelight.canSeeTagWithID(BiobuzzLimelight.tagIDs.STARTING_UP)) {
                         return  sequential(
                                 follow(follower, checkToShoot()),
-                                instant(()->schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_UP, 1700, -1700)))
+                                instant(()->schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_UP, 1700, -1700))),
+                                waitMs(3500)
                         );
                     } else {
                         return sequential(
                                 follow(follower, checkToOppositeSide()),
-                                instant(()->schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_DOWN, 1700, -1900)))
+                                instant(()->schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_DOWN, 1700, -1900))),
+                                waitMs(3500)
                         );
                     }
                 })
