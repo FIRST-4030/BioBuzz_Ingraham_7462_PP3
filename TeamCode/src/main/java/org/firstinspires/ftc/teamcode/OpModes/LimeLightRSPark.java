@@ -19,6 +19,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.generalUtilities.Blackboard;
+import org.firstinspires.ftc.teamcode.BiobuzzLimelight;
 import org.firstinspires.ftc.teamcode.BiobuzzShooter;
 import org.firstinspires.ftc.teamcode.Collector;
 import org.firstinspires.ftc.teamcode.ControlHub;
@@ -33,8 +34,9 @@ public class LimeLightRSPark extends OpMode {
     ControlHub controlHub;
     private Follower follower;
     private Collector collector;
-    private Limelight limelight;
+    private BiobuzzLimelight limelight;
     private BiobuzzShooter shooter;
+    private Limelight ll;
 
     //bank of poses
     Poses poses = new Poses();
@@ -65,8 +67,10 @@ public class LimeLightRSPark extends OpMode {
         //initialize components
         controlHub = new ControlHub(hardwareMap);
         collector = new Collector(hardwareMap);
-        limelight = new Limelight(hardwareMap);
-        shooter = new BiobuzzShooter(hardwareMap, limelight);
+        limelight = new BiobuzzLimelight(hardwareMap);
+        ll = new Limelight(hardwareMap);
+
+        shooter = new BiobuzzShooter(hardwareMap, ll);
 
         //April tag pipeline
         limelight.setPipeline(1);
@@ -78,24 +82,6 @@ public class LimeLightRSPark extends OpMode {
         //sets pose to "start"
         follower.setPose(poses.startPosRight);
         follower.update();
-    }
-
-    /**
-     * set team
-     */
-    @Override
-    public void init_loop() {
-        if (gamepad1.right_bumper) {
-            if (gamepad1.bWasPressed()) {
-                Blackboard.setAlliance(Blackboard.Alliance.RED);
-            } else if (gamepad1.xWasPressed()) {
-                Blackboard.setAlliance(Blackboard.Alliance.BLUE);
-            }
-        }
-
-        telemetry.addLine("[RB + X: BLUE ALLIANCE]");
-        telemetry.addLine("[RB + B: RED ALLIANCE]");
-        telemetry.addData("Alliance", Blackboard.getAlliance());
     }
 
     /**
@@ -113,12 +99,9 @@ public class LimeLightRSPark extends OpMode {
     public void loop() {
         shooter.overridePower();
         collector.setCollector();
-        limelight.updateData();
+        limelight.update();
         Scheduler.execute();
         follower.update();
-        telemetry.addData("can see hive", limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_AUDIENCE));
-        telemetry.addData("can see other hive", limelight.canSeeHiveCell(Limelight.HiveCell.RED_SCORING));
-        telemetry.addData("shooter at speed", shooter.atSpeed());
     }
 
     /**
@@ -136,13 +119,13 @@ public class LimeLightRSPark extends OpMode {
                     shooter.setShooterServos(false);
                     shooter.resetTargetVelocity();
                     //shooter.setBackSpinPower(0.8);
-                    shooter.setBackSpinTargetVelocity(5000);
-                    shooter.setTargetVelocity(-1460);
+                    shooter.setBackSpinTargetVelocity(1700);
+                    shooter.setTargetVelocity(-1700);
                 }),
                 follow(follower, startToShoot()),
                 waitUntil(() ->
-                        limelight.canSeeHiveCell(Limelight.HiveCell.BLUE_AUDIENCE) ||
-                                limelight.canSeeHiveCell(Limelight.HiveCell.RED_SCORING)
+                        limelight.canSeeTagWithID(BiobuzzLimelight.tagIDs.BLUE_AUDIENCE) ||
+                                limelight.canSeeTagWithID(BiobuzzLimelight.tagIDs.RED_SCORING)
                 ),
                 lazy(() -> waitUntil(isAtVelocity)),
                 waitMs(2000),

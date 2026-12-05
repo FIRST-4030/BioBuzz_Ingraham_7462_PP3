@@ -18,6 +18,7 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.BiobuzzShooter;
@@ -28,6 +29,7 @@ import org.firstinspires.ftc.teamcode.Poses;
 
 import java.util.function.BooleanSupplier;
 
+@Disabled
 @Autonomous(name = "Left Side Park")
 public class LimeLightLSPark extends OpMode {
     //Components and stuff

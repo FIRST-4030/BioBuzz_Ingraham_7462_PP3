@@ -22,14 +22,14 @@ public class BiobuzzLimelight {
 
     }
 
-    private final int[] Blue_Scoring_IDs = {38, 39, 40, 41};
-    private final int[] Blue_Audience_IDs = {42, 43, 44, 45};
-    private final int[] Red_Audience_IDs = {30, 31, 32, 33};
-    private final int[] Red_Scoring_IDs = {34, 35, 36, 37};
+    private final int[] Blue_Scoring_IDs = {42, 43, 44, 45};
+    private final int[] Blue_Audience_IDs = {38, 39, 40, 41};
+    private final int[] Red_Audience_IDs = {34, 35, 36, 37};
+    private final int[] Red_Scoring_IDs = {30, 31, 32, 33};
     private final int[] RED = {30, 31, 32, 33, 34, 35, 36, 37};
     private final int[] BLUE = {38, 39, 40, 41, 42, 43, 44, 45};
-    private final int[] STARTING_UP = {30, 31, 32, 33, 38, 39, 40, 41};
-    private final int[] STARTING_DOWN = {34, 35, 36, 37, 42, 43, 44, 45};
+    private final int[] STARTING_UP = {34, 35, 36, 37, 42, 43, 44, 45};
+    private final int[] STARTING_DOWN = {30, 31, 32, 33, 38, 39, 40, 41};
 
     private final Limelight3A limelight3A;
     private LLResult latestResult;

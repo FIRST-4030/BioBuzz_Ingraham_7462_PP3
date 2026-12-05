@@ -16,10 +16,8 @@ import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.pedropathing.paths.curves.Line;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.generalUtilities.Blackboard;
@@ -29,12 +27,13 @@ import org.firstinspires.ftc.teamcode.Collector;
 import org.firstinspires.ftc.teamcode.ControlHub;
 import org.firstinspires.ftc.teamcode.Limelight;
 import org.firstinspires.ftc.teamcode.Poses;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import java.util.Arrays;
 import java.util.function.BooleanSupplier;
 
-@Autonomous(name = "Two Tip Auto")
-public class HopefullyTwoTipAuto extends OpMode {
+@Autonomous(name = "Left Side Park")
+public class LeftSidePark extends OpMode {
     //Components and stuff
     ControlHub controlHub;
     private Follower follower;
@@ -59,11 +58,15 @@ public class HopefullyTwoTipAuto extends OpMode {
     }
 
     private Path preCollectToCollect() {
-        return line(poses.preCollectPoseLeft, poses.collectPosLeft).facingPoint(poses.collectPosLeft);
+        return line(poses.preCollectPoseLeft, poses.collectPosLeft).facingPoint(poses.collectPosLeft).with(Constants.foresightConfig.maxPathSpeed.at(0.1));
     }
 
     private Path checkToOppositeSide(){
-        return curve(poses.hiveCheckPos, poses.oppShootContPos, poses.oppositeSideShootPosLeft).linear(poses.hiveCheckPos, poses.oppositeSideShootPosLeft);
+        return curve(poses.hiveCheckPos, poses.oppShootContPos, poses.oppositeSideShootPosLeft).facingPoint(poses.of(0,0));
+    }
+
+    private  Path oppositeSideToShoot (){
+        return line(poses.oppositeSideShootPosLeft, poses.of(poses.oppositeSideShootPosLeft.x()+5, poses.oppositeSideShootPosLeft.y()+8)).facingPoint(poses.downHivePos);
     }
 
     private Path collectToCheck() {
@@ -101,23 +104,6 @@ public class HopefullyTwoTipAuto extends OpMode {
         //sets pose to "start"
         follower.setPose(poses.startPosLeft);
         follower.update();
-    }
-
-    /**
-     * set team
-     */
-    @Override
-    public void init_loop() {
-        if (gamepad1.right_bumper) {
-            if (gamepad1.bWasPressed()) {
-                Blackboard.setAlliance(Blackboard.Alliance.RED);
-            } else if (gamepad1.xWasPressed()) {
-                Blackboard.setAlliance(Blackboard.Alliance.BLUE);
-            }
-        }
-
-        telemetry.addLine("[RB + B: RED ALLIANCE]");
-        telemetry.addData("Alliance", Blackboard.getAlliance());
     }
 
     /**
@@ -187,14 +173,13 @@ public class HopefullyTwoTipAuto extends OpMode {
                     shooter.setShooterServos(false);
                 }),
                 follow(follower, startToShoot()),
-                instant(()-> schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_UP, 1700, -1750))),
+                instant(()-> schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_UP, 1700, -1720))),
                 waitMs(3500),
                 instant(() -> collector.setCollectorSpeed(Collector.CollectorMode.REVERSED)),
                 follow(follower, shootToPreCollect()),
                 instant(()->shooter.setShooterServos(false)),
                 instant(() -> collector.setCollectorSpeed(Collector.CollectorMode.COLLECT)),
                 follow(follower, preCollectToCollect()),
-                instant(() -> collector.setCollectorSpeed(Collector.CollectorMode.IDLE)),
                 follow(follower , collectToCheck()),
                 waitMs(500),
                 lazy(()-> {
@@ -207,7 +192,8 @@ public class HopefullyTwoTipAuto extends OpMode {
                     } else {
                         return sequential(
                                 follow(follower, checkToOppositeSide()),
-                                instant(()->schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_DOWN, 1700, -1900))),
+                                follow(follower, oppositeSideToShoot()),
+                                instant(()->schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_DOWN, 1750, -1750))),
                                 waitMs(3500)
                         );
                     }

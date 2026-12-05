@@ -12,6 +12,8 @@ public class Poses {
 
     //universal
     public final Pose middle = poseFactory.of(72, 72, FORWARD);
+    public final Pose downHivePos = poseFactory.of(62, 85, FORWARD);
+    public final Pose upHivePos = poseFactory.of(68, 50, FORWARD);
 
     //left side park
     public final Pose startPosLeft = poseFactory.of(62, 12, FORWARD);
@@ -26,7 +28,7 @@ public class Poses {
 
     public final Pose preCollectPoseLeft = poseFactory.of(30, 12, FORWARD);
     public final Pose hiveCheckPos = poseFactory.of(28, 23, FORWARD);
-    public final Pose upHivePos = poseFactory.of(68, 50, FORWARD);
+
 
     //worst case
     public final Pose parkNoHeading = poseFactory.of(9, 94, FORWARD);
