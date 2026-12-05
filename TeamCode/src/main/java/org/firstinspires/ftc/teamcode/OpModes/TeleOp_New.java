@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.BiobuzzLimelight;
 import org.firstinspires.ftc.teamcode.Collector;
 import org.firstinspires.ftc.teamcode.BiobuzzShooter;
 import org.firstinspires.ftc.teamcode.Chassis;
@@ -86,14 +85,14 @@ public class TeleOp_New extends OpMode {
 
         shooter.overridePower();
 
-        if (gamepad1.yWasPressed() && !inAimingLoop) {
+        if (gamepad1.rightTriggerWasPressed() && !inAimingLoop) {
             inAimingLoop = true;
-        } else if (gamepad1.yWasReleased() && inAimingLoop) {
+        } else if (gamepad1.rightTriggerWasReleased() && inAimingLoop) {
             inAimingLoop = false;
         }
 
         if (inAimingLoop) {
-            double Pterm = 0.01;
+            double Pterm = 0.017;
             error = limelight.getXError();
 
             if (Math.abs(error) > 0.25) {
@@ -177,15 +176,14 @@ public class TeleOp_New extends OpMode {
 
         telemetry.addLine("-------");
 
-        telemetry.addData("Aiming (HOLD Y)", inAimingLoop);
+        telemetry.addData("Auto Aim (HOLD Y)", inAimingLoop);
         telemetry.addData("Limelight x-err.", limelight.getXError());
 
         telemetry.addLine("-------");
 
         telemetry.addData("Limelight Detections", limelight.getDetections());
-        telemetry.addData("Limelight Ta", limelight.getTa());
         telemetry.addData("Limelight Single Tag Ta", (limelight.getTa() / limelight.getDetections()));
-        telemetry.addData("DIST (EST)", limelight.getRange());
+        telemetry.addData("DIST", limelight.getRange());
 
         telemetry.update();
     }
