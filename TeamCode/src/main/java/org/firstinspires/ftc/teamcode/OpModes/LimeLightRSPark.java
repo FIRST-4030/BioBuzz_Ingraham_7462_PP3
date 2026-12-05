@@ -73,7 +73,7 @@ public class LimeLightRSPark extends OpMode {
         shooter = new BiobuzzShooter(hardwareMap, ll);
 
         //April tag pipeline
-        limelight.setPipeline(1);
+        limelight.setPipeline(2);
 
         //Reset movements
         Scheduler.reset();
@@ -129,7 +129,9 @@ public class LimeLightRSPark extends OpMode {
                 ),
                 lazy(() -> waitUntil(isAtVelocity)),
                 waitMs(2000),
-                instant(() -> shooter.setShooterServos(true))
+                instant(() -> shooter.setShooterServos(true)),
+                waitMs(4000),
+                instant(() -> shooter.setShooterServos(false))
 
         );
     }
@@ -145,7 +147,7 @@ public class LimeLightRSPark extends OpMode {
     private Command autoRoutine() {
         return sequential(
                 deadline(
-                        waitMs(20000),
+                        waitMs(27000),
                         autoLogic()
                 ),
                 lazy(() -> follow(follower, robotToPark())),
