@@ -23,7 +23,7 @@ public class TeleOp_New extends OpMode {
     Collector collector;
     ElapsedTime shotTimer;
 
-    private double shooterSpeedRPM = -1700;
+    private double shooterSpeedRPM = -1750;
     private double backSpinnerSpeedRPM = 1700;
 
     boolean shooting = false;
@@ -114,9 +114,9 @@ public class TeleOp_New extends OpMode {
         }
 
         if (gamepad1.dpadUpWasPressed()) {
-            shooterSpeedRPM += 50;
-        } else if (gamepad1.dpadDownWasPressed()) {
             shooterSpeedRPM -= 50;
+        } else if (gamepad1.dpadDownWasPressed()) {
+            shooterSpeedRPM += 50;
         } else if (gamepad1.dpadRightWasPressed()) {
             backSpinnerSpeedRPM += 100;
         } else if (gamepad1.dpadLeftWasPressed()) {
@@ -127,7 +127,7 @@ public class TeleOp_New extends OpMode {
     public void handleModeControls() {
         if (shooting) {
             shoot();
-        } else if (gamepad1.rightBumperWasPressed()) {
+        } else if (gamepad1.rightBumperWasPressed() && !shooting) { //should never reach here if shooting
             shooting = true;
             shotTimer.reset();
             shooter.setBackSpinTargetVelocity(0);
@@ -184,6 +184,9 @@ public class TeleOp_New extends OpMode {
         telemetry.addData("Limelight Detections", limelight.getDetections());
         telemetry.addData("Limelight Single Tag Ta", (limelight.getTa() / limelight.getDetections()));
         telemetry.addData("DIST", limelight.getRange());
+//
+//        telemetry.addData("shooting", shooting);
+        telemetry.addData("trigger", gamepad1.rightBumperWasPressed());
 
         telemetry.update();
     }

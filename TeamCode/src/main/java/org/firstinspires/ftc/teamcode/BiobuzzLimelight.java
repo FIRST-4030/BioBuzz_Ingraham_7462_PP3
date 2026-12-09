@@ -60,6 +60,7 @@ public class BiobuzzLimelight {
 
     public boolean canSeeTagWithID(int[] tagIDs) {
         List<LLResultTypes.FiducialResult> seenTags = latestResult.getFiducialResults();
+        if (seenTags == null) return false;
         for (LLResultTypes.FiducialResult seenTag : seenTags) {
             for (int id : tagIDs) {
                 if (id == seenTag.getFiducialId()) return true;
@@ -68,8 +69,9 @@ public class BiobuzzLimelight {
         return false;
     }
 
-    public boolean canSeeTagWithID(int tagID) {
+    public boolean canSeeTagWithIDs(int tagID) {
         List<LLResultTypes.FiducialResult> seenTags = latestResult.getFiducialResults();
+        if (seenTags == null) return false;
         for (LLResultTypes.FiducialResult seenTag : seenTags) {
             if (seenTag.getFiducialId() == tagID) return true;
         }
@@ -79,6 +81,7 @@ public class BiobuzzLimelight {
     public boolean canSeeTagWithID(tagIDs tagType) {
         List<LLResultTypes.FiducialResult> seenTags = latestResult.getFiducialResults();
         int[] tagIDs = getCorrespondingIDs(tagType);
+        if (seenTags == null) return false;
         for (LLResultTypes.FiducialResult seenTag : seenTags) {
             for (int tagID : tagIDs)
                 if (seenTag.getFiducialId() == tagID) return true;
@@ -90,6 +93,7 @@ public class BiobuzzLimelight {
         boolean hasSeenID = false;
         List<LLResultTypes.FiducialResult> seenTags = latestResult.getFiducialResults();
         int[] tagIDs = getCorrespondingIDs(tagType);
+        if (seenTags == null) return false;
         for (int tag: tagIDs){
             for(LLResultTypes.FiducialResult seenTag: seenTags){
                 if (seenTag.getFiducialId() == tag) {
@@ -141,7 +145,7 @@ public class BiobuzzLimelight {
         return new int[] {0};
     }
 
-    public  List<Integer> getSeenIDs(){
+    public List<Integer> getSeenIDs(){
         List<Integer> ids = new ArrayList<>();
         List<LLResultTypes.FiducialResult> seenTags = latestResult.getFiducialResults();
         for (LLResultTypes.FiducialResult tag: seenTags){

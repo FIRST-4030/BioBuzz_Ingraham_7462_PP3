@@ -58,7 +58,7 @@ public class LeftSidePark extends OpMode {
     }
 
     private Path preCollectToCollect() {
-        return line(poses.preCollectPoseLeft, poses.collectPosLeft).facingPoint(poses.collectPosLeft).with(Constants.foresightConfig.maxPathSpeed.at(0.1));
+        return line(poses.preCollectPoseLeft, poses.collectPosLeft).facingPoint(poses.of(0, 13)).with(Constants.foresightConfig.maxPathSpeed.at(0.1));
     }
 
     private Path checkToOppositeSide(){
@@ -173,28 +173,32 @@ public class LeftSidePark extends OpMode {
                     shooter.setShooterServos(false);
                 }),
                 follow(follower, startToShoot()),
-                instant(()-> schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_UP, 1700, -1720))),
-                waitMs(3500),
+                instant(()-> schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_UP, 1800, -1650))),
+                waitMs(2500),
                 instant(() -> collector.setCollectorSpeed(Collector.CollectorMode.REVERSED)),
                 follow(follower, shootToPreCollect()),
                 instant(()->shooter.setShooterServos(false)),
                 instant(() -> collector.setCollectorSpeed(Collector.CollectorMode.COLLECT)),
                 follow(follower, preCollectToCollect()),
+                waitMs(100),
+                instant(()-> collector.setCollectorSpeed(Collector.CollectorMode.IDLE)),
                 follow(follower , collectToCheck()),
-                waitMs(500),
+                waitMs(200),
                 lazy(()-> {
                     if (limelight.canSeeTagWithID(BiobuzzLimelight.tagIDs.STARTING_UP)) {
                         return  sequential(
                                 follow(follower, checkToShoot()),
-                                instant(()->schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_UP, 1700, -1700))),
-                                waitMs(3500)
+                                instant(() -> collector.setCollectorSpeed(Collector.CollectorMode.COLLECT)),
+                                instant(()->schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_UP, 1800, -1650))),
+                                waitMs(2500)
                         );
                     } else {
                         return sequential(
                                 follow(follower, checkToOppositeSide()),
                                 follow(follower, oppositeSideToShoot()),
-                                instant(()->schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_DOWN, 1750, -1750))),
-                                waitMs(3500)
+                                instant(() -> collector.setCollectorSpeed(Collector.CollectorMode.COLLECT)),
+                                instant(()->schedule(shoot(BiobuzzLimelight.tagIDs.STARTING_DOWN, 1800, -1700))),
+                                waitMs(3000)
                         );
                     }
                 })

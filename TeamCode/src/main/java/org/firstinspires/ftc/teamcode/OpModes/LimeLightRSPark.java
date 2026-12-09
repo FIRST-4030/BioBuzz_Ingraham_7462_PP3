@@ -7,6 +7,7 @@ import static com.pedropathing.ivy.commands.Commands.lazy;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.deadline;
+import static com.pedropathing.ivy.groups.Groups.race;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -120,7 +121,7 @@ public class LimeLightRSPark extends OpMode {
                     shooter.resetTargetVelocity();
                     //shooter.setBackSpinPower(0.8);
                     shooter.setBackSpinTargetVelocity(1700);
-                    shooter.setTargetVelocity(-1700);
+                    shooter.setTargetVelocity(-1695);
                 }),
                 follow(follower, startToShoot()),
                 waitUntil(() ->
@@ -146,7 +147,7 @@ public class LimeLightRSPark extends OpMode {
      **/
     private Command autoRoutine() {
         return sequential(
-                deadline(
+                race(
                         waitMs(27000),
                         autoLogic()
                 ),
