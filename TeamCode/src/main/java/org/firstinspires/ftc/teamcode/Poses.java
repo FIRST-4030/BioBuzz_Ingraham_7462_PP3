@@ -28,6 +28,7 @@ public class Poses {
 
     public final Pose preCollectPoseLeft = poseFactory.of(30, 12, FORWARD);
     public final Pose hiveCheckPos = poseFactory.of(28, 23, FORWARD);
+    public final Pose oppositeSideFlower = poseFactory.of(43, 137 - ROBOT_SIZE, FORWARD);
 
 
     //worst case

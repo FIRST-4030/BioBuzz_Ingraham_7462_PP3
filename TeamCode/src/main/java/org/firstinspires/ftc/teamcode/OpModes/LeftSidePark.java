@@ -183,7 +183,6 @@ public class LeftSidePark extends OpMode {
                 waitMs(100),
                 instant(()-> collector.setCollectorSpeed(Collector.CollectorMode.IDLE)),
                 follow(follower , collectToCheck()),
-                waitMs(200),
                 lazy(()-> {
                     if (limelight.canSeeTagWithID(BiobuzzLimelight.tagIDs.STARTING_UP)) {
                         return  sequential(
