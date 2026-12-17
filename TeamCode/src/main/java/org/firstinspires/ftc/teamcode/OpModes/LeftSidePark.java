@@ -32,7 +32,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import java.util.Arrays;
 import java.util.function.BooleanSupplier;
 
-@Autonomous(name = "Left Side Park")
+@Autonomous(name = "Left Side park") //TODO Stop naming your opmodes the same thing
 public class LeftSidePark extends OpMode {
     //Components and stuff
     ControlHub controlHub;

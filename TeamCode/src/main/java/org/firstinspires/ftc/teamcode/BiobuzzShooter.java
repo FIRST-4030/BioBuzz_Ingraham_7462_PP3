@@ -61,6 +61,17 @@ public class BiobuzzShooter {
     }
 
     public void overridePower() {
+        if (targetVelocity == 0) {
+            nectarMotor.setPower(0);
+            pollenMotor.setPower(0);
+
+            if (backTargetVelo == 0) {
+                backSpinMotor.setPower(0);
+            }
+
+            return;
+        }
+
         double currentVelocity = getVelocity();
         veloError = targetVelocity - currentVelocity;
         // CONTROLLER:  feedfoward = Kvelo + feedback = Kpos
