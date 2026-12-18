@@ -24,7 +24,7 @@ public class TeleOp_New extends OpMode {
     ElapsedTime shotTimer;
 
     private double shooterSpeedRPM = -1750;
-    private double backSpinnerSpeedRPM = 1700;
+    private double backSpinnerSpeedRPM = 1550;
 
     boolean shooting = false;
 

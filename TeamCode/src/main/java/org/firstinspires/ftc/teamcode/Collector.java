@@ -13,6 +13,10 @@ public class Collector {
 
     private static final double COLLECTOR_LOW_POWER = 0.5;
     private static final double COLLECTOR_HIGH_POWER = 1.0;
+
+    private static final double COLLECTOR_EJECT_POWER = 0.7;
+
+
     public enum CollectorMode {
         IDLE,
         COLLECT,
@@ -44,7 +48,7 @@ public class Collector {
             collectorMotor.setPower(COLLECTOR_HIGH_POWER);
         } else if (collectorSpeed == CollectorMode.REVERSED) {
             collectorMotor.setDirection(REVERSE);
-            collectorMotor.setPower(COLLECTOR_HIGH_POWER);
+            collectorMotor.setPower(COLLECTOR_EJECT_POWER);
         }
     }
 }
