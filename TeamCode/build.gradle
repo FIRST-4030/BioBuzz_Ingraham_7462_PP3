@@ -45,7 +45,8 @@ repositories {
 
 dependencies {
     implementation project(':FtcRobotController')
+    implementation "com.bylazar:fullpanels:1.0.9"
 
     // Specify which version of the library you're using here
-    implementation 'com.github.FIRST-4030:GeneralUtilitiesLibrary:1.0.6'
+    implementation 'com.github.FIRST-4030:GeneralUtilitiesLibrary:1.07'
 }
